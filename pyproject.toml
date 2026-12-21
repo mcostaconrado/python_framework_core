@@ -4,16 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "framework-core"
-version = "2.0.0.dev0"
+version = "2.0.0"
 description = "ReFramework-style engine for Python RPA robots (state machine, dispatcher, logging, end-of-run hook)"
 requires-python = ">=3.10"
 dependencies = [
-    # Queue and database logs. Robots pin an exact version tag; during development
-    # the sibling folder is installed in editable mode (pip install -e ../python_rpa_core).
-    "python-rpa-core",
-    "playwright",
-    "python-dotenv",
+    # Queue and database logs, pinned to a release tag of the private repository.
+    # A direct URL (not a bare name) so pip can never pick an unrelated package from PyPI.
+    # During development install the sibling folder instead:
+    #   pip install -e ../python_rpa_core
+    #   pip install --no-deps -e .
+    "python-rpa-core @ git+https://github.com/mcostaconrado/python_rpa_core.git@v1.1.0",
+    "playwright>=1.40",
+    "python-dotenv>=1.0",
 ]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
 
 [tool.setuptools.packages.find]
 where = ["."]
