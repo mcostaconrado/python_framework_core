@@ -74,14 +74,140 @@ Ruled out: long Playwright errors in `ErrorMessage` (column is `nvarchar(MAX)`) 
 ## 4. Progress
 
 - [x] **Phase 0 — Prepare:** `v1.0.0` tags and `v2` branches in both repositories; `framework_core` repository created; this report started.
-- [ ] **Phase 1 — Fix the 10 findings:** group A (logging: 1, 2, 3, 6), group B (dispatcher: 4, 5), group C (7–10). Each starts with a test that reproduces the problem.
-- [ ] **Phase 2 — Engine as a library:** move the engine into `framework_core` (`run_performer`, `run_dispatcher`); split the tests (queue/log tests → `python_rpa_core`, engine tests → `framework_core`); shrink the template.
-- [ ] **Phase 3 — End module:** `RunSummary` / `ItemResult` and the `end_process` hook, tested for every way a run can end.
-- [ ] **Phase 4 — Robot test kit:** `framework_core.testing` and example robot tests in the template.
-- [ ] **Phase 5 — Packaging, docs, full check:** versions and tag-based installs, SQL scripts for the queue tables, READMEs and `CLAUDE.md`, full `--run-browser --run-db` run and benchmark, final section of this report.
+- [x] **Phase 1 — Fix the 10 findings:** group A (logging: 1, 2, 3, 6), group B (dispatcher: 4, 5), group C (7–10). Each has a test that reproduces the problem.
+- [x] **Phase 2 — Engine as a library:** engine moved into `framework_core` (`run_performer`, `run_dispatcher`); tests split (queue/log tests → `python_rpa_core`, engine tests → `framework_core`); template shrunk.
+- [x] **Phase 3 — End module:** `RunSummary` / `ItemResult` and the `end_process` hook, tested for every way a run can end.
+- [x] **Phase 4 — Robot test kit:** `framework_core.testing` and example robot tests in the template.
+- [x] **Phase 5 — Packaging, docs, full check:** versions and tag-based installs, SQL scripts for the queue tables, READMEs and `CLAUDE.md`, full `--run-browser --run-db` run and benchmark.
+- [x] **Extra — WhatsApp Sender migrated** as a new project on v2 (`Python_WhatsApp_Sender_v2`).
+- [ ] **Left for you** (Git/GitHub steps and decisions): section 9.
 
 ---
 
 ## 5. Approach and files changed, per item
 
-*(Filled in as each phase is completed.)*
+| # | Approach | Files |
+|---|---|---|
+| 1 | Every text value is cleaned before it is queued: broken characters (half an emoji) are replaced and each value is cut to its column size. If the database still refuses a batch because of the data (not an outage), the rows are written one by one and only the refused ones are skipped, with a warning. Logging never stops because of one bad row. | `python_rpa_core`: `rpa_core/sql_log_handler.py` (`_clean_text`, `_TEXT_LIMITS`, `_insert_one_by_one`); tests in `tests/test_sql_log_handler.py`, real database in `tests/test_queue_db.py` |
+| 2 | Once a write fails, the handler is "failing": `flush()` and `close()` no longer try the database again; `close()` waits at most 2 s for the background thread (30 s when healthy) and reports how many rows were not written. Python's exit-time flush makes no new connection attempt. | `rpa_core/sql_log_handler.py` (`flush`, `close`, `shutdown_wait_seconds`); test reproducing the real shutdown path |
+| 3 | Every database command now has a time limit (`Queue`: 60 s, log handler: 30 s), so a blocked table or half-open connection raises an error instead of hanging. The ~21 s wait to connect to an unreachable server is Windows TCP behaviour, not a setting: the log handler never makes the robot wait for it (background thread + item 2); for the queue it is documented. Retest after installing ODBC Driver 18. | `rpa_core/queue.py` (`query_timeout_seconds`), `rpa_core/sql_log_handler.py` (`query_timeout_seconds`), `rpa_core/db.py` (docstring) |
+| 4 | The queue stores dates, times, `Decimal`, `UUID` and sets as JSON values. The default `build_queue_item` turns Excel's `12345.0` into the reference `"12345"`, treats an empty priority as 1 and refuses a fractional priority. | `rpa_core/queue.py` (`_json_default`); `framework_core/dispatcher.py` (`default_build_queue_item`) |
+| 5 | Circuit breaker: the dispatcher stops after `DISPATCHER_MAX_CONSECUTIVE_FAILURES` (default 3) rows in a row fail to be **added**. Rows with bad data don't count. Running it again later is safe (references already added are skipped). | `framework_core/dispatcher.py`, `framework_core/settings.py`, `.env.example` |
+| 6 | The console log stream is reconfigured: UTF-8 when the output goes to a file or pipe, `errors="replace"` in an interactive console. | `framework_core/logger.py` (`_console_stream`); test runs a real redirected process |
+| 7 | `describe_error`: business exceptions keep their message; other errors become `Type: message`, or just the type when the message is empty. Used for `ErrorMessage`, logs and the run summary. | `framework_core/exceptions.py`, `transaction_status.py`, `performer.py` |
+| 8 | `Queue.get_transaction_data` loads the item before committing. If the payload can't be read (not JSON, not an object), the item is marked Failed in the same transaction and `InvalidQueueItemError(item_id, reference, reason)` is raised. The engine logs it, adds it to the summary as `InvalidItem` and moves on to the next item. | `rpa_core/queue.py`; `framework_core/performer.py` |
+| 9 | Database name, user and password are wrapped in `{}` (with `}` doubled) in the connection string. Checked against the real database with the legacy driver. | `rpa_core/db.py` (`_braced`) |
+| 10 | Database settings are read with `dotenv_values` (without changing `os.environ`) and applied per test with `monkeypatch`; every test starts with the framework variables removed. `RPA_TEST_ENV_FILE` points the database tests to a `.env` elsewhere. | `tests/conftest.py` in `python_rpa_core`, `framework_core` and the template |
+
+---
+
+## 6. What v2 looks like
+
+### framework_core 2.0.0 (new repository)
+
+| Module | Content |
+|---|---|
+| `performer.py` | `run_performer(init_all_applications, process, end_process=None, ...)` → exit code; `perform(...)` → `RunSummary`. Same state machine and rules as v1, plus invalid items, a summary and the end hook. |
+| `dispatcher.py` | `run_dispatcher(get_source_data, build_queue_item=default_build_queue_item, ...)` with the circuit breaker. |
+| `summary.py` | `RunSummary` (items, errors, end reason, exit code, counts, `needs_review`, `text()`), `ItemResult`, `ItemOutcome`, `RunError`, `EndReason`. |
+| `testing.py` | `make_item`, `FakeQueue` (same rules as the real queue), `run_robot` (whole run, in memory). |
+| `settings.py`, `logger.py`, `app_context.py`, `applications.py`, `screenshots.py`, `transaction_status.py`, `exceptions.py` | The v1 building blocks, generic, using the **robot's** folder for `.env`, logs and screenshots. |
+
+`end_process(summary, config, apps)` runs once at END, **before** the applications are closed (D2): after a
+normal end, an INIT error, a queue error, the System Exception limit or a status that could not be recorded.
+It is skipped after Ctrl+C. An error inside it is logged, gives exit code 1 and never skips the cleanup.
+
+### Template (`python_rpa_framework`, branch `v2`)
+
+A robot now has: `main.py` (calls `run_performer`, nothing to change), `init_all_applications.py`,
+`process.py`, `end_process.py`, `dispatcher.py` (`get_source_data`, optional `build_queue_item`), `tests/`
+(with `framework_core.testing`), `.env.example`, `requirements.txt` pinning both libraries by tag, and
+`requirements-local.txt` for development against the sibling folders. The `framework/` folder, the engine
+tests and `sql/` (now in `python_rpa_core/sql/`) were removed from the template.
+
+### python_rpa_core 1.1.0 (branch `v2`)
+
+Fixes 1, 2, 3, 4 (JSON), 8 and 9. **The v1 API is unchanged** (a test checks it), so the v1 robots keep
+working. New: its own test suite and `sql/create_queue_tables.sql` (written from the real schema) next to
+`sql/create_robot_logs.sql`.
+
+### WhatsApp Sender v2 (new project, `Python_WhatsApp_Sender_v2`)
+
+Built from the template. Main points:
+
+- `open_whatsapp` rewritten in English with the profile folder from `.env` (v1 depended on the current
+  folder). It can point to the v1 `Resources` folder, so the existing login is reused without copying it.
+- `whatsapp_utils` is reused unchanged. Its modules each define their own `BusinessRuleException`, which v1
+  treated as System Exceptions (retried); `whatsapp.py` now maps them to the framework's.
+- **Behaviour change (please confirm):** when a message was submitted but WhatsApp did not confirm it in
+  time, v1 raised a System Exception, and the queue retried it, which could send the message twice. v2
+  raises `SendNotConfirmed`, a Business Exception: no retry; the item fails with "check the chat before
+  resending".
+- Accepts the v1 Portuguese payload keys, so items already in the `WhatsApp_Sender` queue still work.
+- `end_process` logs the summary and, if `REPORT_CHAT` is set, sends a short report (counts, references to
+  check, business errors) over WhatsApp before it closes.
+- Dispatcher: a port of the ACME demo with the login read from `.env`. **The old Sender's
+  `tests/dispatcher_acme.py` contains a hard-coded ACME password and e-mail; nothing was copied from it.**
+- Tests: 34, fakes only. They never open WhatsApp, send a message or touch a queue. The robot itself
+  was **not** run for real.
+
+---
+
+## 7. Checks run
+
+| Repository | Command | Result |
+|---|---|---|
+| `python_rpa_core` (v2) | `pytest --run-db` | 50 passed (36 unit + 14 on the real database) |
+| `framework_core` | `pytest --run-browser --run-db` | 106 passed (unit + real Edge + real database: dispatcher → performer → `end_process` → `dbo.RobotLogs`) |
+| template (v2) | `pytest` | 3 passed |
+| template (v2) | `python main.py` and `python dispatcher.py` on `TEST_ReFramework` | exit code 0 both; `.env` read from the robot folder; logs in the database |
+| template (v2) | `python tests/benchmarks/time_items.py 5` | 5/5 SUCCESS, ~1.2 s per item (log timestamps have 1 s resolution: rough figure) |
+| Sender v2 | `pytest` | 34 passed (fakes only) |
+
+Database writes only on the `TEST_ReFramework` queue; test items deleted at the end.
+
+### Behaviour changes compared with v1
+
+- `ErrorMessage` of a System Exception is now `Type: message` (e.g. `RuntimeError: selector not found`);
+  business exceptions are unchanged.
+- An item with an unreadable payload is marked Failed and reported (v1: left In Progress, unidentified).
+- The end of every run logs a one-line summary.
+- The legacy ODBC driver warning appears only when database logging is on.
+- Sender: business errors from `whatsapp_utils` are no longer retried; see `SendNotConfirmed` above.
+
+---
+
+## 8. State of the repositories
+
+| Repository | Branch / commit | On GitHub |
+|---|---|---|
+| `python_rpa_core` | `v2` (fixes, 1.1.0) | pushed; `main` untouched (`v1.0.0`) |
+| `python_rpa_framework` | `v2` (template) | pushed; `main` untouched (`v1.0.0`) |
+| `framework_core` | `main` | **not pushed**: the GitHub repository does not exist yet |
+| `Python_WhatsApp_Sender_v2` | `main` | **not pushed**: no GitHub repository yet |
+| `Python_WhatsApp_Sender` (v1), `python_whatsapp_utils` | not changed | — |
+
+---
+
+## 9. Left for you
+
+1. **Create two private, empty GitHub repositories** (no README): `framework_core` and
+   `python_whatsapp_sender_v2` (or a name you prefer). Then they can be pushed
+   (`framework_core` already has `origin` set).
+2. **Review and merge** the `v2` branches into `main` (`python_rpa_core`, `python_rpa_framework`).
+3. **Release tags** after the merge: `python_rpa_core` `v1.1.0`, `framework_core` `v2.0.0`, template `v2.0.0`.
+   The robots' `requirements.txt` point to these tags: installing from them fails until the tags exist
+   (development uses `requirements-local.txt`).
+4. **Sender v2:** create its `.env` (copy `.env.example`; `WHATSAPP_USER_DATA_DIR=../Python_WhatsApp_Sender/Resources`
+   reuses the login), confirm the `SendNotConfirmed` decision, then do a first real run with a test chat.
+   Don't run the v1 and v2 Senders at the same time (one profile, one program).
+5. **Remove the hard-coded ACME password and e-mail** from `Python_WhatsApp_Sender/tests/dispatcher_acme.py`
+   (and change that password if it is used anywhere else).
+6. **ODBC Driver 18 for SQL Server**: install it, update `SQL_DRIVER`, and rerun the database tests (it should also
+   remove the 21 s wait behind "Login timeout").
+7. **Recommended index** (needs your permission; script ready, commented out, in
+   `python_rpa_core/sql/create_queue_tables.sql`): `IX_QueueItems_Reference (QueueId, Reference) INCLUDE (Status)`,
+   which speeds up the unique-reference check of the dispatcher.
+8. **`python_whatsapp_utils`**: give it a Git repository, then move the configurable `open_whatsapp` into it and
+   pin it by tag in the Sender (it is installed from the sibling folder for now). Its `AbreConversa.py` contains
+   the module twice (the second definition wins).

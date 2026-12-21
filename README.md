@@ -70,9 +70,12 @@ with `INSERT_HERE` count as "not set"). Relative paths are relative to the robot
 
 ## Install
 
-Robots pin a release tag (private repositories: Git must be signed in to GitHub):
+Robots pin both libraries to release tags in their `requirements.txt` (private repositories:
+Git must be signed in to GitHub). Always install through that file: it tells pip where
+`python-rpa-core` comes from, so pip never looks for it on PyPI.
 
 ```
+python-rpa-core @ git+https://github.com/mcostaconrado/python_rpa_core.git@v1.1.0
 framework-core @ git+https://github.com/mcostaconrado/framework_core.git@v2.0.0
 ```
 
@@ -80,9 +83,7 @@ Development (sibling folders):
 
 ```
 python -m venv .venv
-.venv\Scripts\pip install -e ..\python_rpa_core
-.venv\Scripts\pip install --no-deps -e .
-.venv\Scripts\pip install playwright python-dotenv pytest
+.venv\Scripts\pip install -e ..\python_rpa_core -e .[test]
 ```
 
 ## Tests

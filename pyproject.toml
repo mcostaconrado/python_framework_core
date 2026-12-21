@@ -8,12 +8,11 @@ version = "2.0.0"
 description = "ReFramework-style engine for Python RPA robots (state machine, dispatcher, logging, end-of-run hook)"
 requires-python = ">=3.10"
 dependencies = [
-    # Queue and database logs, pinned to a release tag of the private repository.
-    # A direct URL (not a bare name) so pip can never pick an unrelated package from PyPI.
-    # During development install the sibling folder instead:
-    #   pip install -e ../python_rpa_core
-    #   pip install --no-deps -e .
-    "python-rpa-core @ git+https://github.com/mcostaconrado/python_rpa_core.git@v1.1.0",
+    # Queue and database logs. A version range, not a URL, so the same package works with
+    # the editable sibling folder during development. Robots pin the exact source in their
+    # requirements.txt (python-rpa-core @ git+https://...@v1.1.0): always install through it,
+    # so pip never looks for this private package on PyPI.
+    "python-rpa-core>=1.1,<2",
     "playwright>=1.40",
     "python-dotenv>=1.0",
 ]
