@@ -204,7 +204,7 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 | `python_rpa_framework` | `main` = template v2 (tag `v2.0.0`; `v1.0.0` kept) | pushed |
 | `framework_core` | `main` | pushed to `mcostaconrado/framework_core` (2026-12-22) |
 | `Python_WhatsApp_Sender_v2` | `main` | pushed to `mcostaconrado/python_whatsapp_sender` (2026-12-22) |
-| `python_whatsapp_utils` | `main` = original (0.1.0); `v2` = `user_data_dir` parameter (0.2.0) | both pushed to `mcostaconrado/python_whatsapp_utils` (2026-12-22) |
+| `python_whatsapp_utils` | `main` = 0.2.0 (tag `v0.2.0`) | pushed to `mcostaconrado/python_whatsapp_utils` (2026-12-22) |
 | `Python_WhatsApp_Sender` (v1) | not changed (still works: `abrir_whatsapp(p)` keeps the old default) | — |
 
 ---
@@ -217,9 +217,9 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 3. ~~Release tags~~: done 2026-12-22: `python_rpa_core` `v1.1.0`, `framework_core` `v2.0.0`, template `v2.0.0`,
    `python_whatsapp_utils` `v0.2.0`. Checked: the template and Sender v2 install from `requirements-dev.txt` in clean
    environments (libraries from the tags) and their tests pass.
-4. **Sender v2:** create its `.env` (copy `.env.example`; `WHATSAPP_USER_DATA_DIR=../Python_WhatsApp_Sender/Resources`
-   reuses the login), then do a first real run with a test chat (`SendNotConfirmed` decision confirmed).
-   Don't run the v1 and v2 Senders at the same time (one profile, one program).
+4. ~~Sender v2 `.env` and first real run~~: done 2026-12-22. Shared WhatsApp profile in
+   `Python_Projects/RPA_Profiles/WhatsApp` (login with `login_whatsapp.py`); real messages sent to the user's test chat.
+   Don't run the v1 and v2 Senders at the same time.
 5. **Remove the hard-coded ACME password and e-mail** from `Python_WhatsApp_Sender/tests/dispatcher_acme.py`
    (and change that password if it is used anywhere else).
 6. **ODBC Driver 18 for SQL Server**: install it, update `SQL_DRIVER`, and rerun the database tests (it should also
