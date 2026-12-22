@@ -79,7 +79,7 @@ Ruled out: long Playwright errors in `ErrorMessage` (column is `nvarchar(MAX)`) 
 - [x] **Phase 3 — End module:** `RunSummary` / `ItemResult` and the `end_process` hook, tested for every way a run can end.
 - [x] **Phase 4 — Robot test kit:** `framework_core.testing` and example robot tests in the template.
 - [x] **Phase 5 — Packaging, docs, full check:** versions and tag-based installs, SQL scripts for the queue tables, READMEs and `CLAUDE.md`, full `--run-browser --run-db` run and benchmark.
-- [x] **Extra — WhatsApp Sender migrated** as a new project on v2 (`Python_WhatsApp_Sender_v2`).
+- [x] **Extra — WhatsApp Sender migrated** as a new project on v2 (folder `Python_WhatsApp_Sender_v2`, renamed `Python_WhatsApp_Sender` on 2026-12-22).
 - [ ] **Left for you** (Git/GitHub steps and decisions): section 9.
 
 ---
@@ -131,7 +131,7 @@ Fixes 1, 2, 3, 4 (JSON), 8 and 9. **The v1 API is unchanged** (a test checks it)
 working. New: its own test suite and `sql/create_queue_tables.sql` (written from the real schema) next to
 `sql/create_robot_logs.sql`.
 
-### WhatsApp Sender v2 (new project, `Python_WhatsApp_Sender_v2`)
+### WhatsApp Sender v2 (new project, now the folder `Python_WhatsApp_Sender`)
 
 Built from the template. Main points:
 
@@ -222,10 +222,10 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 | `python_rpa_core` | `main` = 1.1.0 (tag `v1.1.0`; `v1.0.0` kept) | pushed |
 | `python_rpa_framework` | `main` = template v2 (tag `v2.0.0`; `v1.0.0` kept) | pushed |
 | `framework_core` | `main` | pushed to `mcostaconrado/framework_core` (2026-12-22) |
-| `Python_WhatsApp_Sender_v2` | `main` | pushed to `mcostaconrado/python_whatsapp_sender` (2026-12-22) |
+| `Python_WhatsApp_Sender` (was `_v2`) | `main` | pushed to `mcostaconrado/python_whatsapp_sender` (2026-12-22) |
 | `python_whatsapp_sender_client` | `main` = 1.0.0 (tag `v1.0.0`) | pushed to `mcostaconrado/python_whatsapp_sender_client` (2026-12-22) |
 | `python_whatsapp_utils` | `main` = 0.2.0 (tag `v0.2.0`) | pushed to `mcostaconrado/python_whatsapp_utils` (2026-12-22) |
-| `Python_WhatsApp_Sender` (v1) | not changed (still works: `abrir_whatsapp(p)` keeps the old default) | — |
+| v1 Sender | retired 2026-12-22, moved by the user to `Python_Projects/old/Python_WhatsApp_Sender_V1` | — |
 
 ---
 
@@ -239,7 +239,7 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
    environments (libraries from the tags) and their tests pass.
 4. ~~Sender v2 `.env` and first real run~~: done 2026-12-22. Shared WhatsApp profile in
    `Python_Projects/RPA_Profiles/WhatsApp` (login with `login_whatsapp.py`); real messages sent to the user's test chat.
-   Don't run the v1 and v2 Senders at the same time.
+   The v1 Sender is retired (2026-12-22); the v2 folder is now just `Python_WhatsApp_Sender`.
 5. ~~Remove the hard-coded ACME password and e-mail~~: done 2026-12-22, `dispatcher_acme.py` reads `ACME_EMAIL` /
    `ACME_PASSWORD` from `.env` (that folder is not a git repository, so it was never committed). **Change that
    password if it is used anywhere else.**
