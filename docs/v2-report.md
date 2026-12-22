@@ -221,7 +221,7 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 |---|---|---|
 | `python_rpa_core` | `main` = 1.1.0 (tag `v1.1.0`; `v1.0.0` kept) | pushed |
 | `python_rpa_framework` | `main` = template v2 (tag `v2.0.0`; `v1.0.0` kept) | pushed |
-| `framework_core` | `main` | pushed to `mcostaconrado/framework_core` (2026-12-22) |
+| `python_framework_core` (was `framework_core`) | `main` | pushed to `mcostaconrado/python_framework_core` (renamed on GitHub 2026-12-22) |
 | `python_whatsapp_sender` (was `Python_WhatsApp_Sender_v2`) | `main` | pushed to `mcostaconrado/python_whatsapp_sender` (2026-12-22) |
 | `python_whatsapp_sender_client` | `main` = 1.0.0 (tag `v1.0.0`) | pushed to `mcostaconrado/python_whatsapp_sender_client` (2026-12-22) |
 | `python_whatsapp_utils` | `main` = 0.2.0 (tag `v0.2.0`) | pushed to `mcostaconrado/python_whatsapp_utils` (2026-12-22) |

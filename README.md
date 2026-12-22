@@ -76,7 +76,7 @@ Git must be signed in to GitHub). Always install through that file: it tells pip
 
 ```
 python-rpa-core @ git+https://github.com/mcostaconrado/python_rpa_core.git@v1.1.0
-framework-core @ git+https://github.com/mcostaconrado/framework_core.git@v2.0.0
+framework-core @ git+https://github.com/mcostaconrado/python_framework_core.git@v2.0.0
 ```
 
 Development (sibling folders):
