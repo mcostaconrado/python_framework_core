@@ -240,13 +240,15 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 4. ~~Sender v2 `.env` and first real run~~: done 2026-12-22. Shared WhatsApp profile in
    `Python_Projects/RPA_Profiles/WhatsApp` (login with `login_whatsapp.py`); real messages sent to the user's test chat.
    Don't run the v1 and v2 Senders at the same time.
-5. **Remove the hard-coded ACME password and e-mail** from `Python_WhatsApp_Sender/tests/dispatcher_acme.py`
-   (and change that password if it is used anywhere else).
+5. ~~Remove the hard-coded ACME password and e-mail~~: done 2026-12-22, `dispatcher_acme.py` reads `ACME_EMAIL` /
+   `ACME_PASSWORD` from `.env` (that folder is not a git repository, so it was never committed). **Change that
+   password if it is used anywhere else.**
 6. **ODBC Driver 18 for SQL Server**: install it, update `SQL_DRIVER`, and rerun the database tests (it should also
    remove the 21 s wait behind "Login timeout").
-7. **Recommended index** (needs your permission; script ready, commented out, in
-   `python_rpa_core/sql/create_queue_tables.sql`): `IX_QueueItems_Reference (QueueId, Reference) INCLUDE (Status)`,
-   which speeds up the unique-reference check of the dispatcher.
-8. **`python_whatsapp_utils`**: Git repository and the `user_data_dir` parameter done (2026-12-22). Left:
-   review/merge its `v2` branch and tag `v0.2.0` (the Sender's `requirements.txt` pins it). Its
-   `AbreConversa.py` still contains the module twice (the second definition wins).
+7. ~~Recommended index~~: done 2026-12-22, `IX_QueueItems_Reference (QueueId, Reference) INCLUDE (Status)` created in
+   the shared database and enabled in `python_rpa_core/sql/create_queue_tables.sql`.
+8. ~~`python_whatsapp_utils`~~: merged and tagged `v0.2.0`; the duplicated `AbreConversa.py` copy removed on `main`
+   (no behavior change, goes out with the next tag). **Left: the Portuguese WhatsApp Web screens are not verified
+   live.** WhatsApp Web has no language setting and keeps the language of its login (a Portuguese browser was
+   tried: it stays English). To verify: log out, log in again with `login_whatsapp.py` from an Edge set to
+   Portuguese, then send the attachment test cases to the test chat.
