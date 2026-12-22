@@ -139,6 +139,10 @@ Built from the template. Main points:
   `Resources` folder, so the existing login is reused without copying it. First done with a copy of
   `abrir_whatsapp` inside the robot; on 2026-12-22 the library got an optional `user_data_dir` parameter
   (`python_whatsapp_utils` 0.2.0, branch `v2`) and the copy was removed: the robot only calls the library.
+- **WhatsApp session (2026-12-22):** sessions were lost because each project had its own `Resources`
+  profile (and copies of it). Now one shared profile in `Python_Projects/RPA_Profiles/WhatsApp` (outside every
+  repo), a one-time `login_whatsapp.py` (library `login_whatsapp`: waits for the QR scan, closes normally),
+  and the robot stops with a clear message if the profile folder is missing instead of creating an empty one.
 - `whatsapp_utils` does all the browser work. Its modules each define their own `BusinessRuleException`, which v1
   treated as System Exceptions (retried); `whatsapp.py` now maps them to the framework's.
 - **Behaviour change (confirmed by the user on 2026-12-22):** when a message was submitted but WhatsApp did not confirm it in
