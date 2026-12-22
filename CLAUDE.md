@@ -1,4 +1,4 @@
-# framework_core
+# python_framework_core (`framework_core`)
 
 The ReFramework-style engine (library) used by every robot. Depends on `rpa_core` (sibling repo
 `python_rpa_core`). Robots start from the template repo `python_rpa_framework` and write only

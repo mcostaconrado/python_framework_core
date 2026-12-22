@@ -1,11 +1,11 @@
-# framework_core
+# python_framework_core (`framework_core`)
 
 ReFramework-style engine for Python + Playwright RPA robots, used as a library.
 
 | Repository | Role |
 |---|---|
 | `python_rpa_core` | Library: work queue and database logs on Azure SQL (`rpa_core`) |
-| `framework_core` (this one) | Library: the engine. State machine, dispatcher loop, logging setup, settings, screenshots, close/kill, run summary and end-of-run hook |
+| `python_framework_core` (this one) | Library: the engine. State machine, dispatcher loop, logging setup, settings, screenshots, close/kill, run summary and end-of-run hook |
 | `python_rpa_framework` | Robot template: each new robot starts from a copy and writes only its own functions |
 
 Version **2.0.0**. The plan, decisions and per-item notes are in [docs/v2-report.md](docs/v2-report.md).

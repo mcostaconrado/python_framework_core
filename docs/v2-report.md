@@ -1,5 +1,9 @@
 # Python ReFramework v2 — report
 
+> **Names:** on 22 Dec 2026 the folders and repos were renamed to `python_<name>` in lowercase: the repo
+> `framework_core` is now `python_framework_core` (the package is still `framework_core`), the template folder
+> `python_rpa_framework`, and the Sender `python_whatsapp_sender`. This report keeps the names used at the time.
+
 **Started:** 21 December 2026
 **Goal:** fix the problems found in the v1 review, and turn the framework into a library: a robot project
 contains only its own logic, and the engine is written, tested and versioned once.
