@@ -135,9 +135,11 @@ working. New: its own test suite and `sql/create_queue_tables.sql` (written from
 
 Built from the template. Main points:
 
-- `open_whatsapp` rewritten in English with the profile folder from `.env` (v1 depended on the current
-  folder). It can point to the v1 `Resources` folder, so the existing login is reused without copying it.
-- `whatsapp_utils` is reused unchanged. Its modules each define their own `BusinessRuleException`, which v1
+- The profile folder comes from `.env` (v1 depended on the current folder). It can point to the v1
+  `Resources` folder, so the existing login is reused without copying it. First done with a copy of
+  `abrir_whatsapp` inside the robot; on 2026-12-22 the library got an optional `user_data_dir` parameter
+  (`python_whatsapp_utils` 0.2.0, branch `v2`) and the copy was removed: the robot only calls the library.
+- `whatsapp_utils` does all the browser work. Its modules each define their own `BusinessRuleException`, which v1
   treated as System Exceptions (retried); `whatsapp.py` now maps them to the framework's.
 - **Behaviour change (confirmed by the user on 2026-12-22):** when a message was submitted but WhatsApp did not confirm it in
   time, v1 raised a System Exception, and the queue retried it, which could send the message twice. v2
@@ -188,7 +190,8 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 | `python_rpa_framework` | `v2` (template) | pushed; `main` untouched (`v1.0.0`) |
 | `framework_core` | `main` | pushed to `mcostaconrado/framework_core` (2026-12-22) |
 | `Python_WhatsApp_Sender_v2` | `main` | pushed to `mcostaconrado/python_whatsapp_sender` (2026-12-22) |
-| `Python_WhatsApp_Sender` (v1), `python_whatsapp_utils` | not changed | — |
+| `python_whatsapp_utils` | `main` = original (0.1.0); `v2` = `user_data_dir` parameter (0.2.0) | both pushed to `mcostaconrado/python_whatsapp_utils` (2026-12-22) |
+| `Python_WhatsApp_Sender` (v1) | not changed (still works: `abrir_whatsapp(p)` keeps the old default) | — |
 
 ---
 
@@ -210,6 +213,6 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 7. **Recommended index** (needs your permission; script ready, commented out, in
    `python_rpa_core/sql/create_queue_tables.sql`): `IX_QueueItems_Reference (QueueId, Reference) INCLUDE (Status)`,
    which speeds up the unique-reference check of the dispatcher.
-8. **`python_whatsapp_utils`**: give it a Git repository, then move the configurable `open_whatsapp` into it and
-   pin it by tag in the Sender (it is installed from the sibling folder for now). Its `AbreConversa.py` contains
-   the module twice (the second definition wins).
+8. **`python_whatsapp_utils`**: Git repository and the `user_data_dir` parameter done (2026-12-22). Left:
+   review/merge its `v2` branch and tag `v0.2.0` (the Sender's `requirements.txt` pins it). Its
+   `AbreConversa.py` still contains the module twice (the second definition wins).
