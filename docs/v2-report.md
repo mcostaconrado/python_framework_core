@@ -143,6 +143,10 @@ Built from the template. Main points:
   profile (and copies of it). Now one shared profile in `Python_Projects/RPA_Profiles/WhatsApp` (outside every
   repo), a one-time `login_whatsapp.py` (library `login_whatsapp`: waits for the QR scan, closes normally),
   and the robot stops with a clear message if the profile folder is missing instead of creating an empty one.
+- **Sending fixes (2026-12-22, `python_whatsapp_utils` v2):** the send button matched only `Enviar` (the new
+  profile shows WhatsApp in English: `Send`); `abrir_conversa` did not really wait for the search result (could
+  report a false "no access") nor for the chat to open (it could type the chat name into the message box).
+  Tested with 3 real messages from the `WhatsApp_Sender` queue (user's permission): 3 sent and confirmed.
 - `whatsapp_utils` does all the browser work. Its modules each define their own `BusinessRuleException`, which v1
   treated as System Exceptions (retried); `whatsapp.py` now maps them to the framework's.
 - **Behaviour change (confirmed by the user on 2026-12-22):** when a message was submitted but WhatsApp did not confirm it in
