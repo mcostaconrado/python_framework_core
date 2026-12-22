@@ -200,8 +200,8 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 
 | Repository | Branch / commit | On GitHub |
 |---|---|---|
-| `python_rpa_core` | `v2` (fixes, 1.1.0) | pushed; `main` untouched (`v1.0.0`) |
-| `python_rpa_framework` | `v2` (template) | pushed; `main` untouched (`v1.0.0`) |
+| `python_rpa_core` | `main` = 1.1.0 (tag `v1.1.0`; `v1.0.0` kept) | pushed |
+| `python_rpa_framework` | `main` = template v2 (tag `v2.0.0`; `v1.0.0` kept) | pushed |
 | `framework_core` | `main` | pushed to `mcostaconrado/framework_core` (2026-12-22) |
 | `Python_WhatsApp_Sender_v2` | `main` | pushed to `mcostaconrado/python_whatsapp_sender` (2026-12-22) |
 | `python_whatsapp_utils` | `main` = original (0.1.0); `v2` = `user_data_dir` parameter (0.2.0) | both pushed to `mcostaconrado/python_whatsapp_utils` (2026-12-22) |
@@ -213,10 +213,10 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 
 1. ~~Create two private, empty GitHub repositories~~: done 2026-12-22 (`framework_core` and
    `python_whatsapp_sender`, both pushed).
-2. **Review and merge** the `v2` branches into `main` (`python_rpa_core`, `python_rpa_framework`).
-3. **Release tags** after the merge: `python_rpa_core` `v1.1.0`, `framework_core` `v2.0.0`, template `v2.0.0`.
-   The robots' `requirements.txt` point to these tags: installing from them fails until the tags exist
-   (development uses `requirements-local.txt`).
+2. ~~Review and merge the `v2` branches~~: done 2026-12-22 (fast-forward; `python_rpa_core` and the template).
+3. ~~Release tags~~: done 2026-12-22: `python_rpa_core` `v1.1.0`, `framework_core` `v2.0.0`, template `v2.0.0`,
+   `python_whatsapp_utils` `v0.2.0`. Checked: the template and Sender v2 install from `requirements-dev.txt` in clean
+   environments (libraries from the tags) and their tests pass.
 4. **Sender v2:** create its `.env` (copy `.env.example`; `WHATSAPP_USER_DATA_DIR=../Python_WhatsApp_Sender/Resources`
    reuses the login), then do a first real run with a test chat (`SendNotConfirmed` decision confirmed).
    Don't run the v1 and v2 Senders at the same time (one profile, one program).
