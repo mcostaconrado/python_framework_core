@@ -139,7 +139,7 @@ Built from the template. Main points:
   folder). It can point to the v1 `Resources` folder, so the existing login is reused without copying it.
 - `whatsapp_utils` is reused unchanged. Its modules each define their own `BusinessRuleException`, which v1
   treated as System Exceptions (retried); `whatsapp.py` now maps them to the framework's.
-- **Behaviour change (please confirm):** when a message was submitted but WhatsApp did not confirm it in
+- **Behaviour change (confirmed by the user on 2026-12-22):** when a message was submitted but WhatsApp did not confirm it in
   time, v1 raised a System Exception, and the queue retried it, which could send the message twice. v2
   raises `SendNotConfirmed`, a Business Exception: no retry; the item fails with "check the chat before
   resending".
@@ -175,6 +175,9 @@ Database writes only on the `TEST_ReFramework` queue; test items deleted at the 
 - The legacy ODBC driver warning appears only when database logging is on.
 - Sender: business errors from `whatsapp_utils` are no longer retried; see `SendNotConfirmed` above.
 
+All three changes were approved by the user on 2026-12-22 (`SendNotConfirmed` and the `whatsapp_utils`
+errors stay Business Exceptions; the new `ErrorMessage` format is kept).
+
 ---
 
 ## 8. State of the repositories
@@ -183,23 +186,22 @@ Database writes only on the `TEST_ReFramework` queue; test items deleted at the 
 |---|---|---|
 | `python_rpa_core` | `v2` (fixes, 1.1.0) | pushed; `main` untouched (`v1.0.0`) |
 | `python_rpa_framework` | `v2` (template) | pushed; `main` untouched (`v1.0.0`) |
-| `framework_core` | `main` | **not pushed**: the GitHub repository does not exist yet |
-| `Python_WhatsApp_Sender_v2` | `main` | **not pushed**: no GitHub repository yet |
+| `framework_core` | `main` | pushed to `mcostaconrado/framework_core` (2026-12-22) |
+| `Python_WhatsApp_Sender_v2` | `main` | pushed to `mcostaconrado/python_whatsapp_sender` (2026-12-22) |
 | `Python_WhatsApp_Sender` (v1), `python_whatsapp_utils` | not changed | — |
 
 ---
 
 ## 9. Left for you
 
-1. **Create two private, empty GitHub repositories** (no README): `framework_core` and
-   `python_whatsapp_sender_v2` (or a name you prefer). Then they can be pushed
-   (`framework_core` already has `origin` set).
+1. ~~Create two private, empty GitHub repositories~~: done 2026-12-22 (`framework_core` and
+   `python_whatsapp_sender`, both pushed).
 2. **Review and merge** the `v2` branches into `main` (`python_rpa_core`, `python_rpa_framework`).
 3. **Release tags** after the merge: `python_rpa_core` `v1.1.0`, `framework_core` `v2.0.0`, template `v2.0.0`.
    The robots' `requirements.txt` point to these tags: installing from them fails until the tags exist
    (development uses `requirements-local.txt`).
 4. **Sender v2:** create its `.env` (copy `.env.example`; `WHATSAPP_USER_DATA_DIR=../Python_WhatsApp_Sender/Resources`
-   reuses the login), confirm the `SendNotConfirmed` decision, then do a first real run with a test chat.
+   reuses the login), then do a first real run with a test chat (`SendNotConfirmed` decision confirmed).
    Don't run the v1 and v2 Senders at the same time (one profile, one program).
 5. **Remove the hard-coded ACME password and e-mail** from `Python_WhatsApp_Sender/tests/dispatcher_acme.py`
    (and change that password if it is used anywhere else).
