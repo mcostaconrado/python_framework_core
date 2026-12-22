@@ -147,6 +147,12 @@ Built from the template. Main points:
   profile shows WhatsApp in English: `Send`); `abrir_conversa` did not really wait for the search result (could
   report a false "no access") nor for the chat to open (it could type the chat name into the message box).
   Tested with 3 real messages from the `WhatsApp_Sender` queue (user's permission): 3 sent and confirmed.
+- **Portuguese and English UI, attachments (2026-12-22):** selectors accept both languages and use language-independent
+  attributes where WhatsApp has them. Photos could not be sent at all (no `preview-txt` in the photo preview) and a
+  document's text was left behind unsent (`preview-txt` is the file area, not the caption): Enter now goes to the caption
+  box (`media-caption-input-container`). Real test in the user's test chat: text, document + caption, photo + caption,
+  document, photo, two documents + multi-line caption: all 6 delivered. Portuguese logged-in screens could not be checked
+  live (WhatsApp Web keeps the language of the login; the profile logged in in English); the QR screen was checked in both.
 - `whatsapp_utils` does all the browser work. Its modules each define their own `BusinessRuleException`, which v1
   treated as System Exceptions (retried); `whatsapp.py` now maps them to the framework's.
 - **Behaviour change (confirmed by the user on 2026-12-22):** when a message was submitted but WhatsApp did not confirm it in
