@@ -169,6 +169,25 @@ Built from the template. Main points:
 
 ---
 
+### Sender as a service: `whatsapp_sender_client` (2026-12-22)
+
+The Sender has no real Dispatcher: future robots gather information and queue messages for it. Following
+the user's UiPath design (a "WhatsApp Helper" library = the contract, separate from the UI automation):
+
+- New repo `python_whatsapp_sender_client` (tag `v1.0.0`, depends only on `python-rpa-core`):
+  `WhatsAppMessage` (validated on creation; payload contract version 1; reads older items and the v1
+  Portuguese keys) and `queue_message` (unique reference, priority, attachment check, absolute paths).
+- Sender: `process.py` reads items with the client; the ACME dispatcher moved to `tools/demo_dispatcher.py`
+  (demo only). Requirements pin the client tag.
+- Why two libraries: a selector fix in `whatsapp_utils` only touches the Sender; the robots that queue
+  messages never install Playwright and never change unless the contract changes.
+- No `framework_core` change: a generic "add to another robot's queue" helper waits for a second case.
+- Checked: client 33 tests, Sender 42; end to end on `TEST_ReFramework`: a "producer" script queued a
+  message with a document (a second queue with the same reference was refused), the Sender sent it, item
+  Successful, message seen in the user's test chat; Sender installs from the tags in a clean environment.
+
+---
+
 ## 7. Checks run
 
 | Repository | Command | Result |
@@ -204,6 +223,7 @@ errors stay Business Exceptions; the new `ErrorMessage` format is kept).
 | `python_rpa_framework` | `main` = template v2 (tag `v2.0.0`; `v1.0.0` kept) | pushed |
 | `framework_core` | `main` | pushed to `mcostaconrado/framework_core` (2026-12-22) |
 | `Python_WhatsApp_Sender_v2` | `main` | pushed to `mcostaconrado/python_whatsapp_sender` (2026-12-22) |
+| `python_whatsapp_sender_client` | `main` = 1.0.0 (tag `v1.0.0`) | pushed to `mcostaconrado/python_whatsapp_sender_client` (2026-12-22) |
 | `python_whatsapp_utils` | `main` = 0.2.0 (tag `v0.2.0`) | pushed to `mcostaconrado/python_whatsapp_utils` (2026-12-22) |
 | `Python_WhatsApp_Sender` (v1) | not changed (still works: `abrir_whatsapp(p)` keeps the old default) | — |
 
